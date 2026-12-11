@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Journal de l’humeur</title>
+<meta name="claude:search" content="Application de suivi de l’humeur pour le trouble bipolaire. On note chaque jour l’humeur de −3 à +3, le sommeil, l’énergie, les médicaments et les déclencheurs, puis on consulte les résumés par mois et par année. Aspect sobre et coloré, proche d’un mood tracker ou d’un calendrier d’humeur.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf9f6;--fg:#1d2430;--mut:#667085;--card:#fff;--line:#e3e0d8;--acc:#3b5ba9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--fg:#e8eaee;--mut:#9aa3b2;--card:#1d222a;--line:#2f3642;--acc:#8aa8ee;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--fg:#e8eaee;--mut:#9aa3b2;--card:#1d222a;--line:#2f3642;--acc:#8aa8ee;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:1.3rem;margin:4px 0 2px}h2{font-size:1rem;margin:0 0 8px}
+.sub{color:var(--mut);font-size:.85rem;margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin:10px 0}
+button,input,textarea{font:inherit;color:inherit}
+.tabs button{flex:1;padding:9px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.nav{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}
+.nav button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:1.2rem}
+.nav input,.nav .ttl{flex:1;text-align:center;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1;min-width:38px;padding:10px 4px;border:1px solid var(--line);background:var(--bg);border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.hint{color:var(--mut);font-size:.85rem;margin:6px 0 0;min-height:1.2em}
+label.ck{display:flex;gap:10px;align-items:center;padding:7px 0}
+label.ck input{width:20px;height:20px}
+input[type=number],textarea,input.t{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:64px;resize:vertical}
+.warn{background:#fff3d6;color:#5a4300;border:1px solid #e8c766;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.92rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:.75rem;color:var(--mut)}
+.cal button{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:.85rem;padding:0}
+.cal .e{visibility:hidden}
+.cal button.today{outline:2px solid var(--acc);outline-offset:1px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.stats b{display:block;font-size:1.15rem}.stats span{font-size:.78rem;color:var(--mut)}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font-size:9px}
+.yr{display:grid;grid-template-columns:30px repeat(31,1fr) 30px;gap:2px;align-items:center;margin-bottom:3px;font-size:.7rem;color:var(--mut)}
+.yr i{aspect-ratio:1;border-radius:2px;background:var(--line);opacity:.5;display:block}
+.yr i.d{opacity:1;cursor:pointer}.yr i.n{background:transparent}
+.yr .av{text-align:right;color:var(--fg);font-weight:600}
+.leg{display:flex;gap:4px;margin-top:6px;font-size:.7rem;color:var(--mut);align-items:center;flex-wrap:wrap}
+.leg i{width:18px;height:12px;border-radius:3px;display:block}
+.btn{padding:10px 14px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
+.btn.d{color:#b3261e}
+.foot{font-size:.8rem;color:var(--mut);margin:14px 0 24px}
+.anc{padding:0;overflow:hidden}.ph{position:relative;aspect-ratio:16/10;background:#222}.ph svg{width:100%;height:100%;display:block}.ov{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(to top,rgba(10,10,10,.72),rgba(10,10,10,.35) 55%,rgba(10,10,10,0));color:#fff;text-align:center}.ov .al{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.82);padding:0}.ov .at{margin:4px 0 0;padding:0;font-weight:600;font-size:1.1rem;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Journal de l’humeur</h1>
+<p class="sub" id="st">Chargement…</p>
+<div class="tabs"><button data-v="saisie" class="on">Aujourd’hui</button><button data-v="mois">Mois</button><button data-v="annee">Année</button></div>
+<div id="app"></div>
+<p class="foot">Outil de suivi à apporter aux rendez-vous. Il ne remplace pas l’avis de l’équipe soignante. En cas de pensées suicidaires ou d’urgence : 988 (24 h sur 24, partout au Canada) ou 911.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s),el=$("#app"),st=$("#st");
+const MN=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const DN=["L","M","M","J","V","S","D"];
+const MC={"-3":"#274690","-2":"#4f78c9","-1":"#a9c3ee","0":"#b9dfc0","1":"#f6d38a","2":"#f0975a","3":"#d64545"};
+const MT={"-3":"#fff","-2":"#fff","-1":"#1b1b1b","0":"#1b1b1b","1":"#1b1b1b","2":"#1b1b1b","3":"#fff"};
+const ML={"-3":"Dépression sévère","-2":"Dépression modérée","-1":"Légèrement bas","0":"Stable","1":"Légèrement élevé","2":"Hypomanie","3":"Manie"};
+const pad=n=>String(n).padStart(2,"0"),key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=k=>{const a=k.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
+const lab=m=>(m>0?"+":m<0?"−":"")+Math.abs(m);
+const TODAY=key(new Date());
+let entries={},sel=TODAY,view="saisie",mY=new Date().getFullYear(),mM=new Date().getMonth(),yY=mY,f={},db=null,uid=null,dl=null,timer=null,ready=false;
+
+function lsLoad(){try{return JSON.parse(localStorage.getItem("humeur-v1")||"{}")}catch(e){return{}}}
+function lsSave(){try{localStorage.setItem("humeur-v1",JSON.stringify(entries))}catch(e){}}
+const where=()=>db&&uid?"Données privées, enregistrées dans ton compte":"Données enregistrées sur cet appareil";
+
+function collect(){
+  const e={};
+  ["mood","energy","thoughts","anx"].forEach(n=>{if(f[n]!==undefined)e[n]=f[n]});
+  ["medAm","medPm","routine"].forEach(n=>{if(f[n])e[n]=true});
+  const sl=parseFloat($("#sleep").value);if(!isNaN(sl))e.sleep=sl;
+  ["trigger","positive","notes"].forEach(n=>{const v=$("#"+n).value.trim();if(v)e[n]=v});
+  return e;
+}
+function sched(){clearTimeout(timer);timer=setTimeout(doSave,700);st.textContent="Modification…"}
+async function flush(){if(timer){clearTimeout(timer);timer=null;await doSave()}}
+async function doSave(){
+  timer=null;const k=sel,e=collect();if(!Object.keys(e).length)return;
+  e.date=k;entries[k]=e;lsSave();st.textContent="Enregistrement…";
+  try{if(db&&uid)await db.collection("data/users/"+uid).doc(k).set(e);st.textContent="Enregistré. "+where()}
+  catch(x){st.textContent="Enregistré sur cet appareil seulement"}
+}
+async function delDay(){
+  if(!entries[sel])return;delete entries[sel];lsSave();
+  try{if(db&&uid)await db.collection("data/users/"+uid).doc(sel).delete()}catch(x){}
+  st.textContent="Journée effacée";vSaisie();
+}
+
+function warnText(){
+  const ks=Object.keys(entries).filter(k=>k<=sel&&(parse(sel)-parse(k))<=7*864e5).sort().slice(-3);
+  if(ks.length<3)return"";const L=ks.map(k=>entries[k]);
+  const m=L.map(e=>e.mood),s=L.map(e=>e.sleep);
+  let w="";
+  if(m.every(x=>x!==undefined&&x>=2))w="une humeur élevée plusieurs jours de suite";
+  else if(m.every(x=>x!==undefined&&x<=-2))w="une humeur basse plusieurs jours de suite";
+  else if(s.every(x=>x!==undefined&&x<=5))w="un sommeil court plusieurs nuits de suite";
+  return w?"Tes dernières journées montrent "+w+". Pense à en parler à ton équipe soignante ou à ta personne de confiance.":"";
+}
+
+const ANC=[
+`Cette émotion est temporaire|Je prends une décision à la fois|Je n’ai pas à tout régler aujourd’hui|Respirer, c’est déjà avancer|Mon humeur n’est pas mon identité|Un petit pas reste un pas|Je peux ralentir sans reculer|Ce moment passera|Je fais de mon mieux avec ce que j’ai|Dormir est aussi une façon de me soigner|Je n’ai pas besoin d’être parfait|Une journée à la fois suffit|Mes sentiments sont valides, pas toujours des faits|Je peux demander de l’aide|Je reviens à mon souffle|Aujourd’hui, je choisis l’essentiel|Je suis plus fort que cette heure difficile|Mes routines me tiennent debout|Je n’ai pas à décider sous le coup de l’émotion|Ce que je ressens compte, et ça change|Je prends soin de moi d’abord|Je peux attendre avant de répondre|Les nuages bougent, le ciel reste|Je laisse passer ce qui n’est pas à moi|Un repas, un verre d’eau, un pas|Je suis encore en chemin|Je m’accorde la patience que j’offre aux autres|Demain n’est pas écrit d’avance|Je regarde les faits, pas seulement la peur|Je fais une pause, puis je reprends|Je commence petit, et c’est assez`,
+`Je choisis la douceur aujourd’hui|Je n’ai pas à plaire à tout le monde|Mon corps me parle, j’écoute|Je peux dire non sans me justifier|Une émotion forte n’est pas un ordre|Je me reconnais même les jours gris|Je ralentis avant de m’emballer|Je prends l’information, puis je respire|Aujourd’hui, je fais ce qui est réaliste|Je suis capable de traverser ça|Mes limites sont des repères|Je donne du temps au temps|Je note, je nomme, je laisse aller|Un jour moyen est un bon jour|Je n’ai pas à mériter le repos|Je garde le contact avec les gens qui m’aiment|Je peux changer d’avis sans honte|Ma valeur ne dépend pas de ma productivité|Je reste simple, je reste présent|Je fais une chose à la fois|Mon énergie va et vient, c’est normal|Je ne me juge pas sur une mauvaise heure|Je choisis le calme plutôt que la vitesse|Je m’appuie sur ma routine|Je peux avancer à petits pas|Je prends soin de moi, un geste à la fois|Je regarde ce que j’ai déjà traversé|Ce soir, je dépose ma journée|Un jour de plus, un repère de plus`,
+`Le printemps revient, mes forces aussi|Je sème petit, je récolte plus tard|Rien n’est figé, même aujourd’hui|Je respire profondément trois fois|Je m’occupe de l’heure qui vient|J’accepte les hauts et les bas sans les combattre|Je suis plus que mon humeur du jour|Je peux faire une pause sans m’excuser|Je vérifie mon sommeil avant de juger ma journée|Je mange, je bois, je sors un peu|Je remets les grandes décisions à demain|Mon calme est une force|Je peux être fier d’un petit progrès|Je lâche ce que je ne contrôle pas|Je garde mon rythme|Je choisis des pensées justes, pas parfaites|Je mérite du soin, aujourd’hui aussi|L’enthousiasme se vit mieux avec de l’ancrage|Je ralentis quand tout s’accélère|Je me fie à mes repères|Je ne suis pas seul dans ça|Je préfère la stabilité à l’élan|Je prends l’air, j’ouvre une fenêtre|Je termine une tâche, pas dix|Je me parle comme à un ami|Mon histoire continue|Je célèbre un jour tranquille|Je garde les pieds sur terre|Je reviens à ce qui est concret|La lumière augmente, doucement|Je suis là, maintenant`,
+`Après la pluie, le sol est plus doux|Je fais confiance au processus|Un peu de lumière suffit pour commencer|Je prends un moment pour moi|Je ne compare pas ma journée à celle des autres|Je me donne la permission de ralentir|Mes efforts comptent, même invisibles|Je laisse la journée être ce qu’elle est|Je réponds plus tard, avec calme|Je préfère un pas régulier à un grand saut|Je suis déjà allé loin|Je choisis ce qui me fait du bien|Je remarque trois choses calmes autour de moi|Les idées rapides ne sont pas des urgences|Je respecte ma fatigue|Je n’ai pas à tout expliquer|Je me tiens compagnie avec bienveillance|Je prends le temps de bien dormir|Je garde un horaire simple|Je rappelle quelqu’un de confiance|Je laisse la tristesse passer comme la pluie|Je reste fidèle à ma routine|Mon rythme est le bon rythme|Je mets des mots sur ce que je ressens|Je suis en train de m’en sortir|Une petite joie est une vraie joie|Je ne règle pas tout ce soir|Je choisis la clarté|Je me rappelle ce qui m’aide|Ça va aller, un jour à la fois`,
+`Je fleuris à mon rythme|Je me donne un moment de calme|Je choisis une priorité aujourd’hui|Les belles journées demandent aussi du repos|Je garde de l’énergie pour demain|Je savoure sans m’emballer|Je ne dis oui qu’après avoir réfléchi|Je m’écoute avant d’écouter la foule|Je dors assez, je pense mieux|Je reste curieux plutôt que critique|Je célèbre mes petites victoires|Je ne remplis pas chaque heure|Je laisse de la place au silence|Je dépense mon énergie avec sagesse|Je vérifie, puis je décide|Je suis solide, même quand je doute|Je prends le temps de manger vraiment|Mon humeur est un climat, pas un verdict|Je marche dix minutes dehors|Je choisis la constance|J’ai le droit de me reposer|Je regarde mes progrès avec justesse|Je reste proche de mes repères|Je remercie mon corps|Je dis ce dont j’ai besoin|Je rends les choses simples|Je suis assez, tel que je suis|Je laisse le temps faire son travail|Je me ménage une soirée tranquille|Je reviens au présent|Je termine la journée en douceur`,
+`Longue lumière, esprit tranquille|Je garde mon sommeil précieux|Les longues soirées ne changent pas mon besoin de repos|Je profite sans me surcharger|Je ralentis quand l’élan devient trop grand|Je prends de l’eau, de l’ombre, une pause|Je suis stable, pas immobile|Je fais confiance à mes repères|Je choisis une activité, pas cinq|Je m’accorde une vraie pause|Je laisse mes émotions circuler|Je garde un pied dans le concret|Je ne cherche pas l’intensité, je cherche l’équilibre|Je note mon humeur avec honnêteté|Je reste en lien avec les autres|Je suis là pour moi aujourd’hui|Je ne prends pas de grande décision à chaud|Je trouve du plaisir dans le simple|Je protège ma routine|Mon énergie a des limites, et c’est correct|Je respire à pleins poumons|Chaque jour a sa propre mesure|Je m’autorise un rythme doux|Je suis fier de ma constance|Je ne me presse pas|Je choisis la présence|Je vois ce qui va bien|Je laisse le soleil se coucher sans le retenir|Je prends soin de ce qui compte|Je suis en équilibre, un jour à la fois`,
+`Je fais une chose à la fois, sous le soleil|Les vacances n’effacent pas mes repères|Je garde mes heures de sommeil|Je bouge doucement, je bois de l’eau|Je prends du recul avant de m’engager|Je suis libre d’aller lentement|Je ne cours pas après chaque envie|Je m’ancre dans mes sens : ce que je vois, entends, touche|Je me repose sans culpabilité|Je laisse l’été être simple|Je reste attentif à mes signaux|Je choisis des plans réalistes|Je laisse mon corps se détendre|Je remarque la beauté ordinaire|J’ai le droit de dire non à une sortie|Je prends le temps de revenir à moi|Je me parle avec respect|Je peux aimer l’été et rester prudent|Je mesure mes élans|Je trouve de la joie dans le calme|Je marque une pause à l’ombre|Je respecte mon horaire de repas|Je reste lié à mes proches|Je pense à demain sans m’en inquiéter|Je suis assez présent pour goûter ce jour|Je ne fais pas de promesses sous l’élan|Je préfère la régularité à l’exploit|Je fais confiance à ma routine|Je laisse les vagues passer|Je respire au rythme de l’eau|Je me sens ancré, ici et maintenant`,
+`Je ralentis, l’été aussi|Je garde un rythme doux jusqu’à la fin des vacances|Je prends le temps de regarder le ciel|Je ne force rien|Je suis en paix avec mon tempo|Je prépare doucement la rentrée|Je me rappelle ce qui m’a aidé|Je dors, je mange, je respire|Je garde la tête fraîche|Je m’accorde un jour sans pression|Je reste sobre dans mes engagements|Je goûte la lenteur|Je me pardonne mes écarts|Je reviens à mes bases|Je trouve de la force dans la routine|Je ne me mets pas de pression pour être joyeux|Je suis capable de tenir mon cap|Je laisse partir ce qui pèse|Je regarde ce que j’ai bâti|Je reste gentil avec moi|Je prends une décision à la fois|Je ne suis pas en retard sur ma vie|Je dépose mes inquiétudes pour la nuit|Je suis soutenu, même quand je l’oublie|Je choisis un geste simple de soin|Je suis en sécurité en ce moment|Je vis ce jour, pas toute l’année|Je garde mes repères solides|Je fais ce qui est possible|Je me réjouis d’un détail|Je termine l’été en douceur`,
+`Nouveau cycle, petits pas|Je retrouve ma routine avec bienveillance|Je recommence autant de fois qu’il faut|Je choisis trois priorités, pas dix|Je prépare mon sommeil comme un rendez-vous|Je ne laisse pas l’horaire m’écraser|Je prends mon temps pour m’adapter|Je me donne le droit d’être débutant|Je pose mes limites tôt|Je reste réaliste sur ce que je peux faire|Je respire avant chaque réunion|Je m’accorde des pauses|Je garde mon énergie pour ce qui compte|Je ne prends pas tout sur mes épaules|Je demande un coup de main|Je célèbre une tâche terminée|Les feuilles tombent, je peux aussi lâcher prise|Je me recentre sur l’essentiel|Je respecte mes heures de repos|Je prends ce qui vient avec calme|Je note ce qui m’aide à rester stable|Je continue, même doucement|Je trouve l’équilibre entre faire et être|Je ne me juge pas sur un mauvais matin|Je me rappelle mes forces|Je mets de l’ordre, petit à petit|Je suis patient avec mes progrès|Je laisse la journée finir|Je choisis la douceur ce soir|Je suis sur la bonne voie`,
+`Les couleurs changent, moi aussi|Je m’adapte à la lumière qui baisse|Je prends soin de mon sommeil quand les jours raccourcissent|Je m’offre de la chaleur : une boisson, une couverture|Je sors à la lumière du jour|Je ne m’inquiète pas d’avance|Je laisse partir ce qui doit tomber|Je trouve du confort dans mes habitudes|Je garde le contact avec mes proches|Je remarque la beauté des feuilles|Je respire l’air frais|Je ralentis sans me juger|Je reste fidèle à mes repères|Je fais une chose, puis une autre|Je préfère la régularité aux extrêmes|Je me sens en sécurité dans mon rythme|Je laisse mes pensées passer comme des nuages|Je ne suis pas mes pires pensées|Je choisis un geste réconfortant|Je parle de ce qui pèse à quelqu’un de confiance|Je laisse la nuit être un repos|Je fais confiance à la saison|Je me prépare doucement à l’hiver|Je préfère l’honnêteté à la performance|Je remercie ce qui m’a soutenu|Je mange à heures régulières|Je garde ma journée simple|Je sais demander de l’aide|Je suis assez, ici et maintenant|Je me repose sans me justifier|Je ferme la journée en paix`,
+`Les jours sont courts, je suis doux avec moi|Je cherche la lumière là où elle est|Je garde mes routines, même quand c’est lourd|Je n’ai pas à être brillant aujourd’hui|Mon énergie est basse, pas ma valeur|Je prends mon temps pour me lever|Je fais le minimum utile, et c’est bien|Je laisse la grisaille passer|Je suis capable de petites choses|Je m’entoure de chaleur|Je dis comment je vais, même brièvement|Je reste en contact avec quelqu’un|Je ne décide rien de grand dans le noir|Je me souviens d’avoir déjà traversé ça|Je prends l’air, même cinq minutes|Je mange quelque chose de chaud|Je respecte mon besoin de repos|Le brouillard finit toujours par se lever|Je me donne un but minuscule|Je me traite avec tendresse|Je ne suis pas un fardeau|Je mérite du soutien|Je tiens ma routine du soir|Je m’endors sans me battre avec mes pensées|Je laisse venir ce qui vient|Je continue, même au ralenti|Je prends soin de mon corps fatigué|Je choisis une lumière douce ce soir|Je ne reste pas seul avec le plus difficile|Demain, je recommence doucement`,
+`L’hiver est une saison, pas un verdict|Je ralentis, la nature aussi|Je choisis la douceur pour moi et mes proches|Les fêtes peuvent être simples|Je protège mon sommeil pendant les fêtes|Je n’ai pas à tout accepter|Je prends des pauses entre les rencontres|Je garde mes repères quand le calendrier déborde|Je mange et je bois avec modération|Je laisse les attentes des autres à leur place|Je réponds à mes besoins d’abord|Je m’offre un moment de silence|Je suis entouré, même de loin|Je dis non à ce qui m’épuise|Je cherche la lumière : une bougie, une lampe|Je reste à l’écoute de mon corps|Je fais confiance à mon rythme|Je me rappelle ce que cette année m’a appris|Je me pardonne les journées difficiles|Je suis fier d’être encore là|Je prends une décision à la fois|Je ne me juge pas sur mon bilan|Je retiens trois bonnes choses de l’année|Je savoure la chaleur d’un moment|Je respire, je reste simple|Je me prépare doucement à recommencer|Je range ce qui pèse|Je garde mes routines, même en congé|Je remercie ceux qui m’ont soutenu|Je termine l’année avec bienveillance|Je me souhaite du calme et de la lumière`
+].map(s=>s.split("|"));
+function scene(m,n){
+const seed=m*31+n;let a=(seed*2654435761)%4294967296||1;const R=()=>{a=(a*1664525+1013904223)%4294967296;return a/4294967296};
+const f=(x,y)=>x+(y-x)*R(),h=(H,S,L,A=1)=>`hsla(${Math.round(H)},${Math.round(S)}%,${Math.round(L)}%,${A})`,q=v=>v.toFixed(1);
+let D="",B="",k=0;
+const lin=st=>{const i="l"+k++;D+=`<linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1">${st.map((c,j)=>`<stop offset="${j/(st.length-1)}" stop-color="${c}"/>`).join("")}</linearGradient>`;return`url(#${i})`};
+const glow=(x,y,r,c)=>{const i="g"+k++;D+=`<radialGradient id="${i}"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c.replace(/[\d.]+\)$/,"0)")}"/></radialGradient>`;return`<circle cx="${q(x)}" cy="${q(y)}" r="${r}" fill="url(#${i})"/>`};
+const rays=(x,y,c,nn)=>{let o="";for(let i=0;i<nn;i++){const t=f(-.8,.8),w=f(.03,.09);o+=`<polygon points="${q(x)},${q(y)} ${q(x+Math.tan(t-w)*300)},${q(y+300)} ${q(x+Math.tan(t+w)*300)},${q(y+300)}" fill="${c}" opacity="${q(f(.07,.18))}"/>`}return o};
+const bok=(nn,H,L)=>{let o="";for(let i=0;i<nn;i++)o+=`<circle cx="${q(f(0,320))}" cy="${q(f(0,200))}" r="${q(f(3,16))}" fill="${h(H+f(-12,12),85,L,q(f(.1,.4)))}"/>`;return o};
+const snow=nn=>{let o="";for(let i=0;i<nn;i++)o+=`<circle cx="${q(f(0,320))}" cy="${q(f(0,200))}" r="${q(f(.6,1.9))}" fill="#fff" opacity=".85"/>`;return o};
+const candle=(x,y,hh)=>`${glow(x+4,y-hh-4,16,"rgba(255,200,110,.8)")}<rect x="${q(x)}" y="${q(y-hh)}" width="8" height="${q(hh)}" rx="1.5" fill="#f6ead2"/><ellipse cx="${q(x+4)}" cy="${q(y-hh-4)}" rx="2" ry="4" fill="#ffd27a"/>`;
+const lotus=(x,y,s,c)=>{let o="";for(let i=-2;i<=2;i++)o+=`<ellipse cx="${q(x)}" cy="${q(y-s*.5)}" rx="${q(s*.28)}" ry="${q(s*.6)}" fill="${c}" opacity=".95" transform="rotate(${i*26} ${q(x)} ${q(y)})"/>`;return o};
+const se=[0,0,1,1,1,2,2,2,3,3,3,0][m];
+const types=m==11?["E","C","E","D"]:[["E","C","D","E"],["D","B","A","C"],["A","B","D","C"],["C","B","D","E"]][se];
+const T=types[Math.floor(R()*types.length)];
+const W0=[32,36,40,26][se]+f(-8,8);
+if(T==="A"){const sx=f(110,230),sy=f(14,34),H=f(158,178);
+B+=`<rect width="320" height="200" fill="${lin([h(H+20,45,22),h(H,60,32),h(H-5,70,42)])}"/><path d="M0 80 Q60 62 120 78 T240 72 T320 80 V200 H0Z" fill="${h(H+30,35,22)}"/><rect y="86" width="320" height="114" fill="${lin([h(H,55,28),h(H-4,75,44),h(H-8,70,36)])}"/>`;
+for(let i=0;i<9;i++)B+=`<path d="M${q(f(10,300))} ${q(f(100,170))} h${q(f(10,30))}" stroke="#fff" stroke-width="1.2" opacity=".45"/>`;
+B+=rays(sx,sy,"#fffbe0",6+(R()*4|0))+glow(sx,sy,70,"rgba(255,250,210,.95)")+`<circle cx="${q(sx)}" cy="${q(sy)}" r="4" fill="#fff"/>`;
+for(let i=0;i<30;i++)B+=`<circle cx="${q(f(-10,170))}" cy="${q(f(-10,70))}" r="${q(f(8,22))}" fill="${h(f(55,105),55,f(30,50),.9)}"/>`;
+const cx=f(215,255);B+=`<polygon points="0,200 0,150 230,142 320,158 320,200" fill="${h(30,25,26)}"/><path d="M0 165 L320 168 M0 182 L320 186" stroke="#000" opacity=".25"/><rect x="${q(cx)}" y="122" width="26" height="26" rx="4" fill="${h(170,55,28)}"/><ellipse cx="${q(cx+13)}" cy="122" rx="13" ry="4" fill="#2b1b12"/><path d="M${q(cx+26)} 130 q10 2 0 12" stroke="${h(170,55,28)}" stroke-width="3" fill="none"/><path d="M20 168 L100 150 L108 176 L24 190Z M108 176 L100 150 L180 160 L176 184Z" fill="#f4ead2"/><path d="M20 168 L24 190 L18 188Z" fill="#c9a66b"/>`}
+else if(T==="B"||T==="D"){const bd=T==="D",ax=f(bd?170:150,bd?190:195),H1=W0,top=bd?30:18;
+B+=`<rect width="320" height="200" fill="${lin(bd?[h(32,45,86),h(28,40,76)]:[h(35,30,72),h(30,30,58)])}"/>`;
+D+=`<clipPath id="cp"><path d="M${q(ax)} 135 V75 Q${q(ax)} ${top} ${q(ax+50)} ${top} Q${q(ax+100)} ${top} ${q(ax+100)} 75 V135Z"/></clipPath>`;
+const sy=f(70,100);B+=`<g clip-path="url(#cp)"><rect x="${q(ax)}" y="0" width="100" height="140" fill="${lin([h(H1+10,70,86),h(H1,85,78),h(H1-6,70,70)])}"/>${glow(ax+f(25,75),sy,40,"rgba(255,250,215,.95)")}<circle cx="${q(ax+f(25,75))}" cy="${q(sy)}" r="${q(bd?11:7)}" fill="#fff6d6"/><path d="M${q(ax)} 105 Q${q(ax+30)} 88 ${q(ax+55)} 100 T${q(ax+100)} 96 V140 H${q(ax)}Z" fill="${h(H1+190,22,66,.8)}"/><rect x="${q(ax)}" y="112" width="100" height="30" fill="${h(H1+8,70,72,.9)}"/></g>`;
+B+=`<path d="M${q(ax)} 135 V75 Q${q(ax)} ${top} ${q(ax+50)} ${top} Q${q(ax+100)} ${top} ${q(ax+100)} 75 V135" fill="none" stroke="${h(32,28,60)}" stroke-width="6"/>${rays(ax+50,40,"#fff1c4",5)}`;
+B+=`<rect y="132" width="320" height="68" fill="${lin([h(34,28,76),h(30,28,60)])}"/><rect y="132" width="320" height="3" fill="#fff" opacity=".4"/>`;
+if(bd){const bx=f(40,95);B+=`<rect x="${q(bx-30)}" y="122" width="60" height="14" rx="2" fill="${h(30,20,62)}"/><path d="M${q(bx-26)} 122 Q${q(bx-28)} 110 ${q(bx-12)} 108 L${q(bx-8)} 84 H${q(bx+8)} L${q(bx+12)} 108 Q${q(bx+28)} 110 ${q(bx+26)} 122Z" fill="${h(34,28,82)}"/><circle cx="${q(bx)}" cy="76" r="10" fill="${h(34,28,84)}"/><circle cx="${q(bx)}" cy="64" r="4" fill="${h(34,28,84)}"/><path d="M${q(bx+4)} 84 L${q(bx+8)} 84 L${q(bx+12)} 108 Q${q(bx+28)} 110 ${q(bx+26)} 122 H${q(bx+10)}Z" fill="#000" opacity=".08"/>`;
+B+=`<path d="M-5 ${q(f(20,60))} Q40 ${q(f(10,60))} 70 ${q(f(60,90))}" stroke="${h(25,30,28)}" stroke-width="1.6" fill="none"/>`;for(let i=0;i<26;i++){const t=R();B+=`<circle cx="${q(t*70)}" cy="${q(30+t*45+f(-12,12))}" r="${q(f(1.4,3))}" fill="#fff8ea" opacity=".9"/>`}
+B+=candle(bx-52,134,22)+`<polygon points="${q(bx+40)},134 ${q(bx+46)},120 ${q(bx+52)},134" fill="#fff" opacity=".7"/>`}
+else{const nc=2+(R()*3|0);for(let i=0;i<nc;i++)B+=candle(18+i*f(22,32),f(142,160),f(14,28));
+B+=`<path d="M0 ${q(f(60,90))} q18 -30 22 -50" stroke="${h(25,30,30)}" stroke-width="1.4" fill="none"/>`}
+const lx=f(60,115);B+=`<ellipse cx="${q(lx)}" cy="170" rx="34" ry="9" fill="${h(30,15,58)}"/>${lotus(lx,168,22,bd?"#fff4ea":h(335,60,82))}<ellipse cx="${q(lx)}" cy="170" rx="30" ry="6" fill="${h(30,15,50)}" opacity=".4"/><ellipse cx="${q(f(230,290))}" cy="188" rx="48" ry="14" fill="${h(35,25,84)}"/>`}
+else if(T==="C"){B+=`<rect width="320" height="200" fill="${lin([h(30,40,14),h(32,50,26),h(36,60,42)])}"/>`;
+const gx=f(100,220),gy=f(20,50);B+=glow(gx,gy,130,"rgba(255,235,190,.95)")+rays(gx,gy,"#ffe9b0",5)+bok(16,38,70)+`<path d="M-10 200 Q40 140 110 152 T230 142 T330 200Z" fill="${h(28,25,10,.9)}"/>`;
+const rx=f(120,200),ry=f(98,120);B+=glow(rx,ry,34,"rgba(255,230,170,.7)")+`<circle cx="${q(rx)}" cy="${q(ry)}" r="14" fill="none" stroke="${h(35,70,82)}" stroke-width="5" opacity=".9"/>`+lotus(f(30,60),178,24,h(35,60,84))}
+else if(T==="E"){const H=W0+f(-6,6),hy=f(88,100),sx=f(70,250);
+B+=`<rect width="320" height="${q(hy)}" fill="${lin([h(H+170,35,78),h(H+20,60,84),h(H,75,80)])}"/>`+glow(sx,hy-6,90,"rgba(255,244,205,.95)")+rays(sx,hy-10,"#fff3c8",4)+`<circle cx="${q(sx)}" cy="${q(hy-8)}" r="9" fill="#fff8dc"/>`;
+B+=`<path d="M${q(f(150,260))} ${q(hy)} q25 -22 60 -4 T330 ${q(hy)}Z" fill="${h(H+190,22,70,.8)}"/><rect y="${q(hy)}" width="320" height="${q(150-hy)}" fill="${lin([h(H+175,45,62),h(H+170,50,72),h(H+175,40,82)])}"/>`;
+for(let i=0;i<14;i++)B+=`<path d="M${q(sx+f(-70,70))} ${q(f(hy+2,148))} h${q(f(8,34))}" stroke="#fff6d8" stroke-width="${q(f(.8,1.8))}" opacity="${q(f(.3,.7))}"/>`;
+B+=`<path d="M0 148 Q40 140 90 148 T200 146 T320 148 V200 H0Z" fill="${h(34,30,84)}"/><path d="M0 150 Q40 143 90 150 T200 148 T320 150" stroke="#fff" stroke-width="2.2" fill="none" opacity=".85"/><path d="M0 158 Q60 152 120 159 T250 157 T320 160" stroke="#fff" stroke-width="1.2" fill="none" opacity=".5"/><rect y="162" width="320" height="38" fill="${lin([h(32,30,74,0),h(30,32,62)])}"/>`+glow(sx,168,60,"rgba(255,230,170,.35)");
+const cxs=f(200,270);let yy=186;[16,12,9,6].forEach((r,i)=>{B+=`<ellipse cx="${q(cxs+f(-2,2))}" cy="${q(yy-r*.6)}" rx="${r*1.5}" ry="${q(r*.7)}" fill="${h(28+i*4,12,f(36,52))}"/><ellipse cx="${q(cxs-r*.4)}" cy="${q(yy-r*.9)}" rx="${q(r*.6)}" ry="${q(r*.25)}" fill="#fff" opacity=".18"/>`;yy-=r*1.1});
+for(let i=0;i<14;i++)B+=`<ellipse cx="${q(f(0,190))}" cy="${q(f(170,198))}" rx="${q(f(2,6))}" ry="${q(f(1.5,3.5))}" fill="${h(f(20,40),f(8,18),f(46,70))}"/>`;
+const bx=f(20,260),by=f(20,60);for(let i=0;i<3;i++)B+=`<path d="M${q(bx+i*16)} ${q(by+i*5)} q4 -4 8 0 q4 -4 8 0" stroke="${h(25,15,25)}" stroke-width="1.2" fill="none"/>`}
+else{B+=`<rect width="320" height="200" fill="${lin([h(150,40,10),h(145,35,18),h(30,40,14)])}"/>`;
+for(let i=0;i<6;i++)B+=`<path d="M${q(f(-10,330))} ${q(f(-5,40))} Q${q(f(40,280))} ${q(f(40,120))} ${q(f(0,320))} ${q(f(120,200))}" stroke="${h(f(140,160),40,f(18,28))}" stroke-width="${q(f(8,18))}" fill="none" opacity=".85"/>`;
+for(let i=0;i<22;i++){const x=f(0,320),y=f(0,200);B+=glow(x,y,9,"rgba(255,215,130,.85)")+`<circle cx="${q(x)}" cy="${q(y)}" r="1.6" fill="#fff6d0"/>`}
+const cols=["#2f8f9d","#e24a2b","#7d8ea8","#b3342b"];const ns=2+(R()*2|0);for(let i=0;i<ns;i++){const x=40+i*f(75,105),y=f(60,125),r=f(20,26),c=cols[(i+seed)%4];
+B+=`<circle cx="${q(x)}" cy="${q(y)}" r="${q(r)}" fill="#fbfaf6"/><circle cx="${q(x-r*.4)}" cy="${q(y+r*.25)}" r="${q(r*.22)}" fill="#f6b9b3" opacity=".7"/><circle cx="${q(x+r*.4)}" cy="${q(y+r*.25)}" r="${q(r*.22)}" fill="#f6b9b3" opacity=".7"/><path d="M${q(x-r)} ${q(y-r*.1)} Q${q(x)} ${q(y-r*1.5)} ${q(x+r)} ${q(y-r*.1)}Z" fill="${c}"/><circle cx="${q(x)}" cy="${q(y-r*1.12)}" r="${q(r*.2)}" fill="#fff"/><circle cx="${q(x-r*.3)}" cy="${q(y-r*.15)}" r="2.4" fill="#fff" stroke="#222" stroke-width=".8"/><circle cx="${q(x+r*.3)}" cy="${q(y-r*.15)}" r="2.4" fill="#fff" stroke="#222" stroke-width=".8"/><polygon points="${q(x-3)},${q(y+1)} ${q(x+r*.8)},${q(y+4)} ${q(x-3)},${q(y+7)}" fill="#f2792b"/><path d="M${q(x-r*.4)} ${q(y+r*.45)} Q${q(x)} ${q(y+r*.8)} ${q(x+r*.4)} ${q(y+r*.45)}" stroke="#222" stroke-width="1.4" fill="none"/>`}
+B+=`<ellipse cx="${q(f(30,290))}" cy="${q(f(150,185))}" rx="12" ry="18" fill="${h(28,45,32)}" transform="rotate(${q(f(-30,30))})"/>`}
+return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration apaisante"><defs>${D}</defs>${B}</svg>`}
+
+function anchor(k){
+  const d=parse(k),m=d.getMonth(),n=d.getDate(),a=ANC[m],t=a[(n-1)%a.length];
+  return `<section class="anc"><div class="ph">${scene(m,n)}<div class="ov"><div class="al">Pensée d’ancrage</div><p class="at">${t}</p></div></div></section>`;
+}
+function vSaisie(){
+  f={...(entries[sel]||{})};
+  const d=parse(sel),lbl=d.toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const seg=(n,opts,num)=>`<div class="seg" data-f="${n}"${num?' data-num="1"':""}>`+opts.map(o=>`<button data-v="${o[0]}">${o[1]}</button>`).join("")+"</div>";
+  el.innerHTML=`<div class="nav"><button id="pd" aria-label="Jour précédent">‹</button><input type="date" id="dt" value="${sel}"><button id="nd" aria-label="Jour suivant">›</button></div>
+  <p class="sub" style="text-align:center">${lbl}</p><div id="warn"></div>${anchor(sel)}
+  <section><h2>Humeur du jour</h2>${seg("mood",[-3,-2,-1,0,1,2,3].map(x=>[x,lab(x)]),1)}<p class="hint" id="mh"></p></section>
+  <section><h2>Sommeil et énergie</h2>
+   <label>Heures de sommeil la nuit dernière<input type="number" id="sleep" min="0" max="24" step="0.5" inputmode="decimal"></label>
+   <p class="hint">Énergie</p>${seg("energy",[["faible","Faible"],["moyenne","Moyenne"],["élevée","Élevée"]])}
+   <p class="hint">Pensées</p>${seg("thoughts",[["ralenties","Ralenties"],["calmes","Calmes"],["rapides","Rapides"]])}
+   <p class="hint">Anxiété ou irritabilité (0 à 3)</p>${seg("anx",[0,1,2,3].map(x=>[x,x]),1)}</section>
+  <section><h2>Routine</h2>
+   <label class="ck"><input type="checkbox" data-c="medAm">Médicaments du matin pris</label>
+   <label class="ck"><input type="checkbox" data-c="medPm">Médicaments du soir pris</label>
+   <label class="ck"><input type="checkbox" data-c="routine">Routine respectée (lever, repas, coucher)</label></section>
+  <section><h2>Ma journée</h2>
+   <label>Ce qui a influencé mon humeur<textarea id="trigger"></textarea></label>
+   <label>Une chose positive<input class="t" id="positive"></label>
+   <label>Notes libres<textarea id="notes"></textarea></label></section>
+  <button class="btn d" id="del">Effacer cette journée</button>`;
+  const w=warnText();if(w){const p=document.createElement("div");p.className="warn";p.textContent=w;$("#warn").appendChild(p)}
+  const paint=s=>{const n=s.dataset.f;s.querySelectorAll("button").forEach(b=>{const on=String(f[n])===b.dataset.v;b.classList.toggle("on",on);
+    if(n==="mood"){b.style.background=on?MC[b.dataset.v]:"";b.style.color=on?MT[b.dataset.v]:"";b.style.borderColor=on?MC[b.dataset.v]:""}})};
+  const mh=()=>{$("#mh").textContent=f.mood!==undefined?ML[f.mood]:""};
+  el.querySelectorAll(".seg").forEach(s=>{paint(s);s.onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=s.dataset.f,v=s.dataset.num?Number(b.dataset.v):b.dataset.v;
+    f[n]=f[n]===v?undefined:v;paint(s);mh();sched()}});
+  mh();
+  el.querySelectorAll("[data-c]").forEach(c=>{c.checked=!!f[c.dataset.c];c.onchange=()=>{f[c.dataset.c]=c.checked;sched()}});
+  const e0=entries[sel]||{};
+  $("#sleep").value=e0.sleep??"";["trigger","positive","notes"].forEach(n=>{$("#"+n).value=e0[n]||""});
+  ["sleep","trigger","positive","notes"].forEach(n=>$("#"+n).oninput=sched);
+  const go=async k=>{await flush();sel=k;vSaisie()};
+  $("#pd").onclick=()=>{const x=parse(sel);x.setDate(x.getDate()-1);go(key(x))};
+  $("#nd").onclick=()=>{const x=parse(sel);x.setDate(x.getDate()+1);go(key(x))};
+  $("#dt").onchange=e=>{if(e.target.value)go(e.target.value)};
+  $("#del").onclick=()=>{if($("#del").dataset.s){delDay()}else{$("#del").dataset.s=1;$("#del").textContent="Confirmer l’effacement"}};
+}
+
+function stats(list){
+  const n=list.length,avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):null;
+  const mo=avg(list.filter(e=>e.mood!==undefined).map(e=>e.mood)),sl=avg(list.filter(e=>e.sleep!==undefined).map(e=>e.sleep));
+  const med=list.filter(e=>e.medAm&&e.medPm).length;
+  return{n,mo,sl,med};
+}
+const fmt=(x,d=1)=>x===null?"–":(x>0&&d===1&&0?"":"")+x.toFixed(d).replace(".",",");
+const statsHtml=s=>`<div class="stats"><div><b>${s.n}</b><span>jours notés</span></div><div><b>${s.mo===null?"–":(s.mo>0?"+":s.mo<0?"−":"")+Math.abs(s.mo).toFixed(1).replace(".",",")}</b><span>humeur moyenne</span></div><div><b>${s.sl===null?"–":fmt(s.sl)+" h"}</b><span>sommeil moyen</span></div><div><b>${s.med}</b><span>jours avec médicaments matin et soir</span></div></div>`;
+const legend=()=>`<div class="leg">${[-3,-2,-1,0,1,2,3].map(x=>`<i style="background:${MC[x]}"></i>${lab(x)}`).join(" ")}</div>`;
+
+function csv(){
+  const H=["date","humeur","sommeil","energie","pensees","anxiete","med_matin","med_soir","routine","declencheur","positif","notes"];
+  const q=v=>{v=v===undefined?"":String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return[H.join(",")].concat(Object.keys(entries).sort().map(k=>{const e=entries[k];
+    return[k,e.mood,e.sleep,e.energy,e.thoughts,e.anx,e.medAm?1:"",e.medPm?1:"",e.routine?1:"",e.trigger,e.positive,e.notes].map(q).join(",")})).join("\n");
+}
+const exportBtn=()=>dl?'<p><button class="btn" id="ex">Exporter mes données (CSV)</button></p>':"";
+function bindEx(){const b=$("#ex");if(b)b.onclick=async()=>{try{await dl.save({filename:"journal-humeur.csv",data:csv()})}catch(e){}}}
+
+function vMois(){
+  const first=new Date(mY,mM,1),nd=new Date(mY,mM+1,0).getDate(),off=(first.getDay()+6)%7;
+  let cells=DN.map(x=>`<div class="h">${x}</div>`).join("")+'<div class="e"></div>'.repeat(off),pts=[],list=[];
+  for(let d=1;d<=nd;d++){const k=mY+"-"+pad(mM+1)+"-"+pad(d),e=entries[k];if(e)list.push(e);
+    const bg=e&&e.mood!==undefined?`background:${MC[e.mood]};color:${MT[e.mood]};border-color:${MC[e.mood]}`:e?"background:var(--line)":"";
+    if(e&&e.mood!==undefined)pts.push([10+(d-1)/Math.max(nd-1,1)*300,65-e.mood*18]);
+    cells+=`<button data-k="${k}" class="${k===TODAY?"today":""}" style="${bg}">${d}</button>`}
+  const path=pts.length>1?`<polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${pts.map(p=>p.join(",")).join(" ")}"/>`:"";
+  const dots=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--acc)"/>`).join("");
+  el.innerHTML=`<div class="nav"><button id="pm">‹</button><div class="ttl">${MN[mM]} ${mY}</div><button id="nm">›</button></div>
+  <section><div class="cal">${cells}</div>${legend()}</section>
+  <section><h2>Courbe de l’humeur</h2><svg viewBox="0 0 320 130"><line x1="10" x2="310" y1="65" y2="65" stroke="var(--line)"/><line x1="10" x2="310" y1="11" y2="11" stroke="var(--line)" stroke-dasharray="3"/><line x1="10" x2="310" y1="119" y2="119" stroke="var(--line)" stroke-dasharray="3"/>
+  <text x="0" y="14">+3</text><text x="2" y="68">0</text><text x="0" y="122">−3</text>${path}${dots}</svg></section>
+  <section><h2>Résumé du mois</h2>${statsHtml(stats(list))}</section>${exportBtn()}`;
+  bindEx();
+  const mv=n=>{mM+=n;if(mM<0){mM=11;mY--}if(mM>11){mM=0;mY++}vMois()};
+  $("#pm").onclick=()=>mv(-1);$("#nm").onclick=()=>mv(1);
+  el.querySelectorAll(".cal button").forEach(b=>b.onclick=()=>{sel=b.dataset.k;setTab("saisie")});
+}
+
+function vAnnee(){
+  let rows="",all=[];
+  for(let m=0;m<12;m++){
+    const nd=new Date(yY,m+1,0).getDate(),l=[];let c="";
+    for(let d=1;d<=31;d++){
+      if(d>nd){c+='<i class="n"></i>';continue}
+      const k=yY+"-"+pad(m+1)+"-"+pad(d),e=entries[k];
+      if(e)l.push(e);
+      c+=e&&e.mood!==undefined?`<i class="d" data-k="${k}" style="background:${MC[e.mood]};opacity:1"></i>`:e?`<i class="d" data-k="${k}"></i>`:"<i></i>"}
+    all=all.concat(l);const s=stats(l);
+    rows+=`<div class="yr"><span>${MN[m].slice(0,3)}.</span>${c}<span class="av">${s.mo===null?"–":(s.mo>0?"+":s.mo<0?"−":"")+Math.abs(s.mo).toFixed(1).replace(".",",")}</span></div>`}
+  el.innerHTML=`<div class="nav"><button id="py">‹</button><div class="ttl">${yY}</div><button id="ny">›</button></div>
+  <section>${rows}${legend()}<p class="hint">La dernière colonne donne l’humeur moyenne du mois.</p></section>
+  <section><h2>Résumé de l’année</h2>${statsHtml(stats(all))}</section>${exportBtn()}`;
+  bindEx();
+  $("#py").onclick=()=>{yY--;vAnnee()};$("#ny").onclick=()=>{yY++;vAnnee()};
+  el.querySelectorAll("i.d").forEach(i=>i.onclick=()=>{sel=i.dataset.k;setTab("saisie")});
+}
+
+async function setTab(v){await flush();view=v;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="mois"){mY=parse(sel).getFullYear();mM=parse(sel).getMonth()}if(v==="annee")yY=parse(sel).getFullYear();render()}
+function render(){({saisie:vSaisie,mois:vMois,annee:vAnnee})[view]()}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.v));
+
+entries=lsLoad();render();st.textContent=where();
+(async()=>{
+  try{
+    const c=window.claude;if(!c||!c.use)return;
+    try{dl=await c.use("downloads")}catch(e){}
+    const u=await c.use("user"),d=await c.use("db");
+    if(u&&d){
+      uid=await u.id();
+      const snap=await Promise.race([d.collection("data/users/"+uid).get(),new Promise((_,r)=>setTimeout(r,10000))]);
+      const have={};snap.docs.forEach(x=>{have[x.id]=1;entries[x.id]=x.data()});
+      db=d;lsSave();
+      for(const k of Object.keys(entries)){if(!have[k]){try{await d.collection("data/users/"+uid).doc(k).set(entries[k])}catch(e){}}}
+    }
+  }catch(e){db=null}
+  st.textContent=where();
+  if(!timer&&!(view==="saisie"&&Object.keys(f).length))render();else if(view!=="saisie")render();
+})();
+</script>
+</body>
+</html>
